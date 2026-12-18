@@ -1,0 +1,3 @@
+# Служебные файлы SQLite в режиме WAL
+*.db-wal
+*.db-shm

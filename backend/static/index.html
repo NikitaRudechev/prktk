@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рога и копыта</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#2b2622;--mut:#7a7068;--acc:#8a4b1f;--ok:#2f7d4f;--err:#b3261e;--line:#e2dbd0}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1917;--card:#292524;--ink:#f1ece6;--mut:#a8a098;--acc:#e0975a;--ok:#6fcf97;--err:#f2887f;--line:#44403c}}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:20px;margin:0;color:var(--acc);cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main{max-width:1000px;margin:0 auto;padding:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:4px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.chips .on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:16px}.mut{color:var(--mut);font-size:14px}.price{font-size:20px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:440px;width:92%}
+dialog::backdrop{background:#0008}.msg{padding:10px;border-radius:8px;margin:10px 0;background:var(--card);border:1px solid var(--line)}
+.err{color:var(--err)}.ok{color:var(--ok)}.qty{display:flex;gap:6px;align-items:center}.qty button{padding:2px 10px}
+</style></head><body>
+<header><h1 onclick="go('shop')">🦌 Рога и копыта</h1>
+<nav id="nav"></nav></header>
+<main id="app"></main>
+<dialog id="auth"><form method="dialog" id="authForm" onsubmit="return false">
+<h3 id="authTitle">Вход</h3>
+<label>Телефон<input id="aPhone" placeholder="+7 900 123-45-67" autocomplete="tel"></label>
+<div id="regOnly"><label>Имя<input id="aName"></label></div>
+<label>Пароль (от 6 символов)<input id="aPass" type="password" autocomplete="current-password"></label>
+<div id="aErr" class="err"></div>
+<div class="row" style="border:0"><button id="aGo">Войти</button><button class="ghost" id="aSwitch" type="button">Регистрация</button><button class="ghost" type="button" onclick="auth.close()">Закрыть</button></div>
+</form></dialog>
+<script>
+const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rub=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽';
+let user=null,cats=[],cart={items:[],retail_total:0,effective_total:0},cat='',q='',view='shop',note='';
+async function api(path,method='GET',body){
+  const r=await fetch('/api'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=d.detail;throw new Error(typeof e==='string'?e:Array.isArray(e)?'Проверьте заполнение полей: '+e.map(x=>(x.msg||'').replace('Value error, ','')).join('; '):'Ошибка '+r.status)}
+  return d}
+async function refresh(){
+  try{user=(await api('/auth/me')).user;cart=await api('/cart')}catch{user=null;cart={items:[],retail_total:0,effective_total:0}}
+  nav()}
+function nav(){const n=cart.items.reduce((s,i)=>s+i.quantity,0);
+  $('#nav').innerHTML=(user?`<span class="mut">${esc(user.name)}</span><button class="ghost" onclick="go('orders')">Заказы</button><button class="ghost" onclick="go('cart')">Корзина (${n})</button><button class="ghost" onclick="logout()">Выйти</button>`:`<button onclick="openAuth()">Войти</button>`)}
+function go(v){view=v;note='';render()}
+async function render(){const a=$('#app');
+  if(view==='shop')return shop(a);
+  if(!user){a.innerHTML='<p>Войдите, чтобы продолжить.</p>';return openAuth()}
+  if(view==='cart')return cartView(a);
+  if(view==='checkout')return checkout(a);
+  if(view==='orders')return orders(a)}
+async function shop(a){
+  if(!cats.length)cats=await api('/categories');
+  const p=new URLSearchParams();if(cat)p.set('category_id',cat);if(q)p.set('search',q);
+  const d=await api('/products?'+p);
+  a.innerHTML=`<input id="q" placeholder="Поиск по названию" value="${esc(q)}"><div class="chips"><button class="${cat?'':'on'}" onclick="setCat('')">Все</button>${cats.map(c=>`<button class="${cat==c.id?'on':''}" onclick="setCat(${c.id})">${esc(c.name)}</button>`).join('')}</div>
+  ${note?`<div class="msg">${note}</div>`:''}<div class="grid">${d.items.map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">${esc(p.tags.join(', '))} · ${p.weight_grams?p.weight_grams/1000+' кг, ':''}${esc(p.unit)}</div><div class="price">${rub(p.retail_price)}</div><div class="mut">опт ${rub(p.wholesale_price)} от ${p.wholesale_min_qty} ${esc(p.unit)}</div>${p.in_stock?`<button onclick="add(${p.id})">В корзину</button>`:'<span class="mut">Нет в наличии</span>'}</div>`).join('')||'<p>Ничего не найдено</p>'}</div>`;
+  let t;$('#q').oninput=e=>{q=e.target.value;clearTimeout(t);t=setTimeout(()=>{shop(a).then(()=>{const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length)})},300)}}
+function setCat(id){cat=id;render()}
+async function add(id){if(!user)return openAuth();
+  try{cart=await api('/cart/items','POST',{product_id:id,quantity:1});nav();note='Добавлено в корзину';render()}catch(e){alert(e.message)}}
+function cartView(a){
+  a.innerHTML=`<h2>Корзина</h2>${note?`<div class="msg">${note}</div>`:''}${cart.items.map(i=>`<div class="row"><div><b>${esc(i.name)}</b><div class="mut">${rub(i.applied_price)} за ${esc(i.unit)}${i.applied_price<i.retail_price?' (оптовая цена)':''}</div></div><div class="qty"><button class="ghost" onclick="setQty(${i.product_id},${i.quantity-1})">−</button>${i.quantity}<button class="ghost" onclick="setQty(${i.product_id},${i.quantity+1})">+</button></div><b>${rub(i.line_total)}</b></div>`).join('')||'<p>Корзина пуста</p>'}
+  ${cart.items.length?`<p class="mut">По розничным ценам: ${rub(cart.retail_total)}</p><h3>Итого: ${rub(cart.effective_total)}</h3><button onclick="go('checkout')">Оформить заказ</button>`:''}`}
+async function setQty(id,n){try{cart=await api('/cart/items/'+id,'PATCH',{quantity:Math.max(0,n)});nav();cartView($('#app'))}catch(e){alert(e.message)}}
+function checkout(a){
+  if(!cart.items.length)return go('cart');
+  a.innerHTML=`<h2>Оформление заказа</h2><div id="co">
+  <label>Тип заказа<select id="ot"><option value="retail">Розница</option><option value="wholesale">Опт (для компаний)</option></select></label>
+  <label>Получение<select id="dt"><option value="pickup">Самовывоз</option><option value="city_courier">Курьер по городу</option><option value="region_tk">Транспортная компания</option></select></label>
+  <label>Адрес (для доставки)<input id="ad"></label>
+  <label>Имя получателя<input id="cn" value="${esc(user.name)}"></label>
+  <label>Телефон<input id="cp" value="${esc(user.phone)}"></label>
+  <div id="firm" style="display:none"><label>Компания<input id="co1"></label><label>ИНН (10 или 12 цифр)<input id="inn"></label></div>
+  <label>Оплата<select id="pm"><option value="card">Банковская карта</option><option value="sbp">СБП</option><option value="yandex_split">Яндекс Сплит</option><option value="invoice">Счёт для компании</option></select></label>
+  <label>Комментарий<textarea id="cm" rows="2"></textarea></label>
+  <label><input type="checkbox" id="cd" style="width:auto"> Согласен на обработку персональных данных</label>
+  <h3>К оплате: ${rub(cart.effective_total)}</h3><div id="ce" class="err"></div><button id="go">Подтвердить заказ</button></div>`;
+  const f=()=>{$('#firm').style.display=($('#ot').value==='wholesale'||$('#pm').value==='invoice')?'block':'none'};$('#ot').onchange=$('#pm').onchange=f;
+  $('#go').onclick=async()=>{try{
+    const o=await api('/orders','POST',{order_type:$('#ot').value,delivery_type:$('#dt').value,delivery_address:$('#ad').value,customer_name:$('#cn').value,customer_phone:$('#cp').value,company_name:$('#co1').value,inn:$('#inn').value,comment:$('#cm').value,payment_method:$('#pm').value,consent_pd:$('#cd').checked});
+    await refresh();
+    if($('#pm').value==='invoice'){note=`Заказ №${o.order_id} оформлен, счёт выставит менеджер.`;return go('orders')}
+    $('#app').innerHTML=`<h2>Заказ №${o.order_id} оформлен</h2><p>Сумма: ${rub(o.total_amount)}</p><p class="mut">Тестовая оплата: деньги не списываются.</p><button id="pay">Оплатить (тест)</button><div id="pe" class="err"></div>`;
+    $('#pay').onclick=async()=>{try{const i=await api('/payments/'+o.order_id+'/init','POST');await api('/payments/'+o.order_id+'/sandbox-confirm','POST');note=`Заказ №${o.order_id} оплачен (тест).`;go('orders')}catch(e){$('#pe').textContent=e.message}}
+  }catch(e){$('#ce').textContent=e.message}}}
+async function orders(a){
+  const list=await api('/orders/my');
+  const st={pending:'ожидает оплаты',paid:'оплачен',failed:'ошибка оплаты',refunded:'возврат'};
+  a.innerHTML=`<h2>Мои заказы</h2>${note?`<div class="msg ok">${note}</div>`:''}${list.map(o=>`<div class="card" style="margin-bottom:10px"><b>Заказ №${o.id} · ${rub(o.total_amount)}</b><div class="mut">${new Date(o.created_at).toLocaleString('ru-RU')} · ${st[o.payment_status]||o.payment_status} · ${esc(o.status)}</div>${o.items.map(i=>`<div>${esc(i.product_name)} × ${i.quantity} — ${rub(i.line_total)}</div>`).join('')}</div>`).join('')||'<p>Заказов пока нет</p>'}`}
+let reg=false;
+function openAuth(){reg=false;authMode();$('#aErr').textContent='';auth.showModal()}
+function authMode(){$('#authTitle').textContent=reg?'Регистрация':'Вход';$('#regOnly').style.display=reg?'block':'none';$('#aGo').textContent=reg?'Создать аккаунт':'Войти';$('#aSwitch').textContent=reg?'Уже есть аккаунт':'Регистрация'}
+$('#aSwitch').onclick=()=>{reg=!reg;authMode()};
+$('#aGo').onclick=async()=>{const b={phone:$('#aPhone').value,password:$('#aPass').value};
+  try{if(reg){b.name=$('#aName').value;await api('/auth/register','POST',b)}
+    await api('/auth/login','POST',{phone:b.phone,password:b.password});auth.close();await refresh();render()}catch(e){$('#aErr').textContent=e.message}};
+async function logout(){await api('/auth/logout','POST');view='shop';await refresh();render()}
+refresh().then(render);
+</script></body></html>

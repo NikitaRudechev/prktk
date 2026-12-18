@@ -1,0 +1,34 @@
+# Backend — зона Никиты (`feat/backend`)
+
+FastAPI + SQLAlchemy + SQLite. Все требования к таблицам и эндпоинтам описаны в `../docs/API_CONTRACT.md`.
+
+## Локальный запуск
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+- Проверка работоспособности: `http://127.0.0.1:8000/api/health`
+- Интерактивная документация Swagger: `http://127.0.0.1:8000/docs`
+
+## Структура
+- `app/models/` — ORM-модели (`users`, `categories`, `products`, `cart_items`, `orders`, `order_items`)
+- `app/schemas/` — Pydantic-схемы запросов и ответов
+- `app/routers/` — роуты (`auth`, `catalog`, `cart`, `orders`, `payments`, `admin`)
+- `app/services/` — бизнес-логика (телефонная нормализация, расчёт розница/опт, эквайринг sandbox/ЮKassa/Яндекс Пэй)
+- `uploads/` — загруженные фото товаров (раздаются по `/uploads/...`)
+
+## База данных и сид
+Таблицы и демо-данные создаются при запуске бэкенда (вручную: `python -m app.seed`).
+Менеджер: телефон `MANAGER_PHONE` (по умолчанию `79000000000`), пароль `MANAGER_PASSWORD` из `.env`.
+Если пароль не задан, он генерируется и один раз выводится в лог.
+
+SQLite работает в режиме WAL: рядом с `rk.db` появляются `rk.db-wal` и `rk.db-shm`.
+Копируя один `rk.db` при работающем сервере, можно потерять свежие записи.
+
+`create_all` не меняет уже созданные таблицы: после изменения моделей локально удалите `rk.db`.
+
+Тесты: `python -m pytest`
