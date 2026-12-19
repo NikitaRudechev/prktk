@@ -5,10 +5,12 @@
 
 ## Запуск (Windows, PowerShell)
 ```powershell
-cd backend
+git clone https://github.com/NikitaRudechev/prktk.git
+cd prktk\backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+Copy-Item ..\.env.example .env
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 - Сайт: http://127.0.0.1:8000
 - Документация API: http://127.0.0.1:8000/docs
