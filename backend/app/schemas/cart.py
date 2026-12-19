@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-MAX_QTY = 999
+MAX_QTY = 9999
 
 
 class CartItemAdd(BaseModel):

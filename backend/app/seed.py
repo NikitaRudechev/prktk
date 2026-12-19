@@ -2,9 +2,10 @@
 
 import logging
 import secrets
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -65,7 +66,8 @@ def seed(db: Session) -> None:
 
     # Демо-товары только в пустой каталог: удалённые менеджером не вернутся
     if db.scalar(select(Product.id).limit(1)) is None:
-        for cat, slug, name, weight, unit, retail, wholesale, min_qty, tags in PRODUCTS:
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        for index, (cat, slug, name, weight, unit, retail, wholesale, min_qty, tags) in enumerate(PRODUCTS):
             db.add(
                 Product(
                     category_id=categories[cat].id,
@@ -77,6 +79,9 @@ def seed(db: Session) -> None:
                     wholesale_price=Decimal(wholesale),
                     wholesale_min_qty=min_qty,
                     tags=tags,
+                    # учебные остатки и разные даты добавления, чтобы сортировка была заметна
+                    stock_quantity=20 + (index * 37) % 280,
+                    created_at=now - timedelta(days=len(PRODUCTS) - index),
                 )
             )
 
@@ -92,8 +97,18 @@ def seed(db: Session) -> None:
     db.commit()
 
 
+def ensure_columns(bind) -> None:
+    """create_all не меняет существующие таблицы: добавляем stock_quantity в старую rk.db."""
+    columns = {c["name"] for c in inspect(bind).get_columns("products")}
+    if "stock_quantity" not in columns:
+        with bind.begin() as conn:
+            conn.execute(text("ALTER TABLE products ADD COLUMN stock_quantity INTEGER NOT NULL DEFAULT 0"))
+            conn.execute(text("UPDATE products SET stock_quantity = 100 WHERE in_stock"))
+
+
 def init_db() -> None:
     Base.metadata.create_all(engine)
+    ensure_columns(engine)
     with SessionLocal() as db:
         seed(db)
 

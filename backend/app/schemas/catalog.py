@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from datetime import datetime, timezone
+
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class CategoryOut(BaseModel):
@@ -25,9 +27,17 @@ class ProductOut(BaseModel):
     retail_price: float  # в БД Numeric, в JSON число, как в контракте
     wholesale_price: float
     wholesale_min_qty: int
+    stock_quantity: int
     in_stock: bool
     is_active: bool
     image_url: str | None
+    created_at: datetime
+
+    @field_validator("created_at")
+    @classmethod
+    def _utc(cls, value: datetime) -> datetime:
+        # в БД время хранится в UTC без пояса; с поясом JSON получит суффикс Z
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
 
 
 class ProductList(BaseModel):

@@ -68,4 +68,5 @@ def test_admin_access(ctx):
     with Session(engine) as db:
         db.scalar(select(User)).role = "manager"
         db.commit()
-    assert client.get("/api/admin/orders").status_code == 404  # доступ есть, эндпоинта ещё нет
+    assert client.get("/api/admin/orders").status_code == 200
+    assert client.get("/api/admin/nope").status_code == 404  # доступ есть, такого эндпоинта нет

@@ -31,6 +31,7 @@ class Product(Base):
         CheckConstraint("unit IN ('шт', 'кг', 'уп')"),
         CheckConstraint("retail_price >= 0 AND wholesale_price >= 0"),
         CheckConstraint("wholesale_min_qty > 0"),
+        CheckConstraint("stock_quantity >= 0"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -45,6 +46,7 @@ class Product(Base):
     retail_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     wholesale_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     wholesale_min_qty: Mapped[int] = mapped_column(default=10, server_default="10")
+    stock_quantity: Mapped[int] = mapped_column(default=0, server_default="0")
     in_stock: Mapped[bool] = mapped_column(default=True, server_default=true())
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
     image_url: Mapped[str | None] = mapped_column(Text)

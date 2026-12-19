@@ -31,4 +31,11 @@ SQLite работает в режиме WAL: рядом с `rk.db` появля�
 
 `create_all` не меняет уже созданные таблицы: после изменения моделей локально удалите `rk.db`.
 
+## Менеджер-панель (`/api/admin/*`, роли manager и admin)
+- `GET/POST /products`, `GET/PATCH/DELETE /products/{id}`: каталог с управлением (DELETE скрывает товар, `PATCH is_active=true` возвращает)
+- `POST /products/{id}/image`: фото JPG/PNG/WEBP до 2 МБ, сохраняется в `uploads/`
+- `GET /orders`, `GET /orders/{id}`, `PATCH /orders/{id}/status`: заказы и смена статуса (из `completed` и `cancelled` назад нельзя)
+- `PATCH /orders/{id}/payment`: ручное подтверждение оплаты только для способа `invoice`
+- `GET /stats`: сводка для кабинета
+
 Тесты: `python -m pytest`
