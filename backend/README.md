@@ -31,6 +31,19 @@ SQLite работает в режиме WAL: рядом с `rk.db` появля�
 
 `create_all` не меняет уже созданные таблицы: после изменения моделей локально удалите `rk.db`.
 
+## Новые менеджеры и администраторы
+Через сайт регистрируются только покупатели. Роль меняется командой из папки `backend` (пользователь должен быть уже зарегистрирован):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.set_role 79001234567 manager
+.\.venv\Scripts\python.exe -m app.set_role 79001234567 admin
+.\.venv\Scripts\python.exe -m app.set_role 79001234567 customer
+.\.venv\Scripts\python.exe -m app.set_role --list
+```
+
+Менеджер и администратор сейчас имеют одинаковые права на менеджер-панель (`/#/admin`).
+Файл `.env` лежит в корне репозитория (рядом с папкой `backend`), а не внутри неё.
+
 ## Менеджер-панель (`/api/admin/*`, роли manager и admin)
 - `GET/POST /products`, `GET/PATCH/DELETE /products/{id}`: каталог с управлением (DELETE скрывает товар, `PATCH is_active=true` возвращает)
 - `POST /products/{id}/image`: фото JPG/PNG/WEBP до 2 МБ, сохраняется в `uploads/`

@@ -184,6 +184,7 @@ function filtersHTML() {
   const tags = [...new Set(S.products.flatMap(p => p.tags))].sort((a, b) => a.localeCompare(b, 'ru'));
   const n = filtered().length;
   return `<div class="sheet-head only-phone" style="display:flex;justify-content:space-between;align-items:center"><h2>Фильтры</h2><button class="icon-btn" data-a="filter-close" aria-label="Закрыть">×</button></div>
+  <label class="check stock-check"><input type="checkbox" data-change="stock" ${S.f.stock ? 'checked' : ''}><span>Только в наличии</span></label>
   <h3>Категория</h3>
   <ul class="flist">
     <li><button data-a="set-cat" data-id="0" aria-pressed="${!S.f.cat}">Все товары <span class="num">${S.products.length}</span></button></li>
@@ -193,7 +194,6 @@ function filtersHTML() {
   <ul class="flist">
     ${tags.map(t => `<li><button data-a="set-tag" data-t="${esc(t)}" aria-pressed="${S.f.tag === t}">${esc(t)}</button></li>`).join('')}
   </ul>
-  <label class="check" style="margin-top:14px"><input type="checkbox" data-change="stock" ${S.f.stock ? 'checked' : ''}><span>Только в наличии</span></label>
   <div class="sheet-foot only-phone" style="display:grid;gap:8px"><button class="btn block" data-a="filter-close">Показать ${n}</button><button class="btn ghost block" data-a="filter-reset">Сбросить</button></div>
   <button class="btn ghost small only-desk" data-a="filter-reset">Сбросить фильтры</button>`;
 }
@@ -203,7 +203,7 @@ function chipsHTML() {
 }
 pages.catalog = (arg) => {
   if (arg !== undefined && arg !== '') S.f.cat = Number(arg) || 0;
-  return `<div class="wrap page">
+  return `<div class="wrap page cat-page">
     <div class="toolbar">
       <h1>Каталог</h1>
       <input type="search" id="q" data-input="q" placeholder="Поиск: часть названия, например «коп»" value="${esc(S.f.q)}" aria-label="Поиск по буквам в названии, описании и метках">
@@ -214,12 +214,12 @@ pages.catalog = (arg) => {
       <select data-change="sort" aria-label="Сортировка">
         ${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${S.f.sort === k ? 'selected' : ''}>${v[0]}</option>`).join('')}
       </select>
+      <button class="btn ghost only-phone" data-a="filter-open">Фильтры</button>
     </div>
     <div class="chips only-phone" id="chips"></div>
     <div class="catalog-grid">
       <aside class="filters" id="filters" aria-label="Фильтры"></aside>
-      <section><p class="count" id="count"></p><div class="items" id="results"></div>
-      <button class="btn ghost only-phone" style="margin-top:16px;width:100%" data-a="filter-open">Фильтры</button></section>
+      <section class="res" id="res"><p class="count" id="count"></p><div class="items" id="results"></div></section>
     </div></div>`;
 };
 function updateCatalog() {
@@ -419,6 +419,7 @@ async function route() {
   const key = pages[name || ''] ? (name || '') : '';
   closeOverlays();
   chrome(key);
+  document.body.classList.toggle('is-catalog', key === 'catalog');
   let html;
   try { html = await pages[key](arg); } catch (e) { html = `<div class="wrap page"><div class="empty">${esc(e.message)}</div></div>`; }
   if (token !== routeToken) return;

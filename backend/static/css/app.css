@@ -311,3 +311,26 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .buy-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .buy-row input.qty-in{width:76px;min-height:36px;padding:0 8px;text-align:center}
 .buy-row .unit{color:var(--ink-2);font-size:14px}
+
+/* ===== Каталог: шапка, поиск и фильтры стоят на месте, прокручиваются только плитки ===== */
+body.is-catalog{height:100vh;height:100dvh;overflow:hidden}
+body.is-catalog main{min-height:0;display:flex;flex-direction:column;padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
+body.is-catalog .foot{display:none}
+.cat-page{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-top:12px;padding-bottom:0}
+.cat-page .toolbar,.cat-page .chips{flex:none}
+.cat-page .catalog-grid{flex:1;min-height:0;display:flex;flex-direction:column}
+.res{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px}
+.toolbar h1,.toolbar #catSel{display:none}
+.toolbar>.btn{min-height:44px}
+.stock-check{margin:0 0 6px;padding:6px 2px}
+.stock-check input{margin:0}
+@media (min-width:900px){
+  body.is-catalog main{padding-bottom:0}
+  .cat-page{padding-top:20px;padding-bottom:20px}
+  .toolbar h1,.toolbar #catSel{display:block}
+  .cat-page .catalog-grid{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:40px;align-items:stretch}
+  .filters{position:static;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 16px 2px}
+  .res{padding-right:4px}
+}
+/* шторка фильтров на телефоне: кнопки «Показать»/«Сбросить» всегда видны внизу */
+.filters .sheet-foot{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;margin-top:8px;border-top:1px solid var(--line)}
