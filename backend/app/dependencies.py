@@ -11,10 +11,13 @@ from app.services.sessions import COOKIE_NAME, get_session_user
 session_cookie = APIKeyCookie(name=COOKIE_NAME, auto_error=False)
 
 
-def get_current_user(
+def get_optional_user(
     token: str | None = Depends(session_cookie), db: Session = Depends(get_db)
-) -> User:
-    user = get_session_user(db, token) if token else None
+) -> User | None:
+    return get_session_user(db, token) if token else None
+
+
+def get_current_user(user: User | None = Depends(get_optional_user)) -> User:
     if user is None:
         raise HTTPException(401, "Требуется вход")
     return user

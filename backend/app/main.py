@@ -7,13 +7,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.routers import admin, auth, cart, catalog, comfort, health, orders, payments
+from app.routers import admin, auth, cart, catalog, comfort, health, orders, payments, video
 from app.seed import init_db
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 UPLOADS_DIR = BASE_DIR / "uploads"
 STATIC_DIR = BASE_DIR / "static"
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+(UPLOADS_DIR / "videos").mkdir(parents=True, exist_ok=True)
 
 
 @asynccontextmanager
@@ -26,7 +27,7 @@ app = FastAPI(
     lifespan=lifespan,
     title="Рога и копыта API",
     description="Учебный интернет-магазин ООО «Рога и копыта» и встроенные учебные сервисы",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -45,6 +46,7 @@ app.include_router(orders.router)
 app.include_router(payments.router)
 app.include_router(admin.router)
 app.include_router(comfort.router)
+app.include_router(video.router)
 app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 
@@ -53,9 +55,13 @@ def comfort_page():
     return FileResponse(STATIC_DIR / "comfort.html")
 
 
-# Временные страницы-заглушки (будут заменены на шагах 3–4)
-@app.get("/studiokiss", include_in_schema=False)
 @app.get("/video", include_in_schema=False)
+def video_page():
+    return FileResponse(STATIC_DIR / "video.html")
+
+
+# Временная страница-заглушка (будет заменена на шаге 4)
+@app.get("/studiokiss", include_in_schema=False)
 def service_stub_page():
     return FileResponse(STATIC_DIR / "service-stub.html")
 

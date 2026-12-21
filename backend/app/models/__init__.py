@@ -5,6 +5,7 @@ from app.models.consent import ConsentLog
 from app.models.order import Order, OrderItem
 from app.models.session import AuthSession
 from app.models.user import User
+from app.models.video import Video, VideoComment, VideoReaction
 
 __all__ = [
     "AuthSession",
@@ -19,4 +20,7 @@ __all__ = [
     "OrderItem",
     "Product",
     "User",
+    "Video",
+    "VideoComment",
+    "VideoReaction",
 ]
