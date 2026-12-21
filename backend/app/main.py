@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.routers import admin, auth, cart, catalog, health, orders, payments
+from app.routers import admin, auth, cart, catalog, comfort, health, orders, payments
 from app.seed import init_db
 
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -25,8 +25,8 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     lifespan=lifespan,
     title="Рога и копыта API",
-    description="Учебный интернет-магазин ООО «Рога и копыта»: побочные продукты животного происхождения (кроме мяса)",
-    version="0.1.0",
+    description="Учебный интернет-магазин ООО «Рога и копыта» и встроенные учебные сервисы",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -44,13 +44,18 @@ app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
 app.include_router(admin.router)
+app.include_router(comfort.router)
 app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 
-# Временные страницы-заглушки для сервисов (будут заменены на полноценные на шагах 2–4)
+@app.get("/comfort", include_in_schema=False)
+def comfort_page():
+    return FileResponse(STATIC_DIR / "comfort.html")
+
+
+# Временные страницы-заглушки (будут заменены на шагах 3–4)
 @app.get("/studiokiss", include_in_schema=False)
 @app.get("/video", include_in_schema=False)
-@app.get("/comfort", include_in_schema=False)
 def service_stub_page():
     return FileResponse(STATIC_DIR / "service-stub.html")
 

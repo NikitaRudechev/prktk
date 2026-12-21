@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.models import Category, Product, User
+from app.models import Category, ComfortBooking, ComfortClient, ComfortCountry, ComfortTour, Product, User
 from app.services.passwords import hash_password
 from app.services.phone import normalize_phone
 
@@ -55,6 +55,28 @@ PRODUCTS = [
 ]
 
 
+
+COMFORT_COUNTRIES = [
+    ("Турция", "TR", False, "Пляжный отдых, Анталья, Стамбул, система всё включено."),
+    ("Египет", "EG", True, "Красное море, Хургада и Шарм-эль-Шейх, дайвинг круглый год."),
+    ("Таиланд", "TH", False, "Пхукет и Паттайя, тропические пляжи и экскурсии."),
+    ("ОАЭ", "AE", False, "Дубай и Абу-Даби, отели высокого класса и шопинг."),
+    ("Россия", "RU", False, "Карелия, Сочи, Алтай и Байкал — внутренний туризм."),
+]
+
+COMFORT_TOURS = [
+    ("TR", "Анталья: всё включено", "Анталья", "2027-06-15", 7, 89000, 20, "Перелёт, трансфер, отель 5*."),
+    ("EG", "Красное море и кораллы", "Шарм-эль-Шейх", "2027-04-10", 10, 105000, 16, "Отель на первой линии, дайвинг."),
+    ("TH", "Тропический Пхукет", "Пхукет", "2027-11-05", 12, 148000, 12, "Пляж Карон, обзорная экскурсия."),
+    ("RU", "Выходные в Карелии", "Петрозаводск", "2027-07-02", 4, 34500, 25, "Кижи, Рускеала, водопад Кивач."),
+]
+
+COMFORT_CLIENTS = [
+    ("Алексеева Мария Сергеевна", "79112223344", "maria@example.com", "4015 123456", "Предпочитает отели 5*"),
+    ("Соколов Дмитрий Андреевич", "79215556677", "sokolov@example.com", "4018 654321", "Семейный отдых с детьми"),
+    ("Морозова Елена Игоревна", "79058889900", "morozova@example.com", "4020 987654", None),
+]
+
 def seed(db: Session) -> None:
     """Добавить недостающее. Существующие записи не изменяются."""
     categories = {c.slug: c for c in db.scalars(select(Category))}
@@ -94,6 +116,72 @@ def seed(db: Session) -> None:
         db.add(
             User(phone=phone, password_hash=hash_password(password), name="Менеджер", role="manager")
         )
+
+    # Демо-данные «КомфортОтдых» только при пустой таблице стран
+    if db.scalar(select(ComfortCountry.id).limit(1)) is None:
+        c_map: dict[str, ComfortCountry] = {}
+        for name, code, visa, desc in COMFORT_COUNTRIES:
+            obj = ComfortCountry(name=name, code=code, visa_required=visa, description=desc)
+            db.add(obj)
+            c_map[code] = obj
+        db.flush()
+
+        tours_created: list[ComfortTour] = []
+        for code, title, city, sdate, days, price, seats, desc in COMFORT_TOURS:
+            t = ComfortTour(
+                country_id=c_map[code].id,
+                title=title,
+                city=city,
+                start_date=sdate,
+                duration_days=days,
+                price=Decimal(price),
+                seats_total=seats,
+                seats_available=seats,
+                description=desc,
+            )
+            db.add(t)
+            tours_created.append(t)
+
+        clients_created: list[ComfortClient] = []
+        for full_name, cphone, email, passport, notes in COMFORT_CLIENTS:
+            cl = ComfortClient(
+                full_name=full_name,
+                phone=cphone,
+                email=email,
+                passport_number=passport,
+                notes=notes,
+            )
+            db.add(cl)
+            clients_created.append(cl)
+        db.flush()
+
+        # Два стартовых бронирования
+        if tours_created and clients_created:
+            t0, c0 = tours_created[0], clients_created[0]
+            t0.seats_available -= 2
+            db.add(
+                ComfortBooking(
+                    tour_id=t0.id,
+                    client_id=c0.id,
+                    people_count=2,
+                    total_price=t0.price * 2,
+                    status="paid",
+                    comment="Оплачено полностью",
+                )
+            )
+            t1, c1 = tours_created[3], clients_created[1]
+            t1.seats_available -= 3
+            db.add(
+                ComfortBooking(
+                    tour_id=t1.id,
+                    client_id=c1.id,
+                    people_count=3,
+                    total_price=t1.price * 3,
+                    status="confirmed",
+                    comment="Ожидает предоплату",
+                )
+            )
+
     db.commit()
 
 

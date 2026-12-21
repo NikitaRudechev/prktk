@@ -396,3 +396,52 @@ body.is-catalog .foot{display:none}
 .services-hub{margin:16px 0 20px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .services-hub-title{font-size:14px;font-weight:700;color:var(--ink-2);margin-bottom:10px}
 .services-hub-list{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ===== Фикс стабильной ширины на мобильных и при переключении вкладок ===== */
+html,body{max-width:100%;overflow-x:clip}
+main{width:100%;min-width:0}
+.wrap{width:100%;min-width:0}
+h1,h2,h3{overflow-wrap:anywhere}
+.tabs{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.top-in{gap:8px;flex-wrap:nowrap}
+.logo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-right{flex-shrink:0}
+.top-right .btn{white-space:nowrap}
+.bar-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.bar-controls .field{margin:0;flex:1 1 200px;min-width:0}
+.bar-controls select{width:100%;max-width:100%}
+@media (max-width:600px){
+  h1{font-size:21px}
+  .logo{font-size:15px}
+  .top-right{gap:6px}
+  .top-right .btn.small{padding:0 8px;font-size:12px;min-height:34px}
+  .tabs{flex-wrap:wrap;gap:6px;overflow:visible}
+  .tabs button{flex:1 1 auto;padding:0 10px;font-size:13px;min-height:34px;border:1px solid var(--line);border-radius:4px}
+  .tabs button+button{border-left:1px solid var(--line)}
+  .bar-controls{flex-direction:column;align-items:stretch;gap:8px}
+  .bar-controls .field{flex:none;width:100%}
+  .bar-controls .btn{width:100%;min-height:38px}
+  .bar-controls select{min-height:38px;padding:6px 10px}
+}
+
+/* ===== Закреплённый верх: прокручивается только список ===== */
+body.is-fixed-shell{height:100vh;height:100dvh;overflow:hidden}
+body.is-fixed-shell .top{flex:none}
+body.is-fixed-shell main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
+body.is-fixed-shell .foot{display:none}
+.scroll-page{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:14px;padding-bottom:0}
+.scroll-head{flex:none;background:var(--bone);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.scroll-head .tabs{margin:10px 0 12px}
+.scroll-head .bar-controls{margin-bottom:0}
+.scroll-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 4px 20px 0}
+.scroll-body>.orders{border-top:0}
+@media (min-width:900px){
+  .scroll-page{padding-top:20px}
+}
+@media (max-width:600px){
+  .scroll-page{padding-top:8px}
+  .scroll-head{padding-bottom:8px}
+  .scroll-head p.mut{display:none}
+  .scroll-head .tabs{margin:6px 0 8px}
+}
