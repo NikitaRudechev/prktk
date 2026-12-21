@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Сервис — Рога и копыта</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('rk_theme');
+    if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="/#/admin">← Назад в менеджер-панель</a>
+    <div class="top-right">
+      <button class="btn ghost small theme-btn" id="themeBtn" type="button">Тёмная тема</button>
+    </div>
+  </div>
+</header>
+<main class="wrap page">
+  <div class="panel" style="max-width:640px">
+    <h1 id="svcTitle">Сервис</h1>
+    <p class="mut" id="svcDesc" style="margin:12px 0 18px"></p>
+    <a class="btn" href="/#/admin">Вернуться в магазин</a>
+  </div>
+</main>
+<script>
+(function(){
+  var map = {
+    '/studiokiss': ['Фотостудия «StudioKiss»', 'Маршрут подключён. Полноценный сайт фотостудии (главная, баннеры, форма заявки, услуги с фильтрацией и пагинацией) будет добавлен на Шаге 4.'],
+    '/video': ['Видеохостинг', 'Маршрут подключён. Загрузка видео, лайки/дизлайки, комментарии и модерация администратора будут добавлены на Шаге 3.'],
+    '/comfort': ['Турагентство «КомфортОтдых»', 'Маршрут подключён. База данных, REST API и панель администрирования (страны, клиенты, туры) будут добавлены на Шаге 2.']
+  };
+  var info = map[location.pathname] || ['Сервис', 'Страница-заглушка.'];
+  document.getElementById('svcTitle').textContent = info[0];
+  document.getElementById('svcDesc').textContent = info[1];
+  document.title = info[0];
+
+  var btn = document.getElementById('themeBtn');
+  function sync() {
+    var dark = document.documentElement.dataset.theme === 'dark';
+    btn.textContent = dark ? 'Светлая тема' : 'Тёмная тема';
+  }
+  btn.addEventListener('click', function(){
+    var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('rk_theme', next); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

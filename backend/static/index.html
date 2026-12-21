@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -7,9 +6,22 @@
 <meta name="theme-color" content="#ffffff">
 <title>Рога и копыта: сырьё животного происхождения</title>
 <meta name="description" content="Рога, копыта, шкуры, кости, шерсть и лакомства для собак. Розница и опт.">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('rk_theme');
+    if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = t === 'dark' ? '#12151a' : '#ffffff';
+  } catch (e) {}
+})();
+</script>
 <link rel="stylesheet" href="/css/app.css">
 </head>
-  <link rel="icon" href="/static/favicon.ico">
 <body>
 <a class="skip" href="#view">К содержимому</a>
 
@@ -20,7 +32,10 @@
       <span class="logo-text">Рога и копыта</span>
     </a>
     <nav class="top-nav" id="topNav" aria-label="Основное меню"></nav>
-    <div class="top-actions" id="topActions"></div>
+    <div class="top-right">
+      <button class="btn ghost small theme-btn" id="themeBtn" type="button" data-a="theme-toggle" aria-label="Переключить тему">Тёмная тема</button>
+      <div class="top-actions" id="topActions"></div>
+    </div>
   </div>
 </header>
 

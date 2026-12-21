@@ -1,11 +1,12 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+BACKEND_ENV = Path(__file__).resolve().parents[1] / ".env"
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or root .env."""
+    """Application settings loaded from environment variables or .env."""
 
     app_env: str = "development"
     database_url: str = "sqlite:///./rk.db"
@@ -22,7 +23,7 @@ class Settings(BaseSettings):
     yandex_pay_api_key: str = ""
 
     model_config = SettingsConfigDict(
-        env_file=str(ROOT_ENV),
+        env_file=(str(ROOT_ENV), str(BACKEND_ENV)),
         env_file_encoding="utf-8",
         extra="ignore",
     )

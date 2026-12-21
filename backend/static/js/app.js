@@ -78,6 +78,21 @@ async function loadUser() {
   catch { S.user = null; S.cart = { items: [], retail_total: 0, effective_total: 0 }; }
 }
 
+
+/* ---------- тема (светлая / тёмная) ---------- */
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+function applyTheme(theme) {
+  const t = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('rk_theme', t); } catch {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t === 'dark' ? '#12151a' : '#ffffff';
+  const btn = $('#themeBtn');
+  if (btn) btn.textContent = t === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+}
+
 /* ---------- каркас: шапка, вкладки ---------- */
 function chrome(page) {
   const n = cartCount();
@@ -91,6 +106,8 @@ function chrome(page) {
     `<a class="tab" href="#/catalog" ${page === 'catalog' || page === 'product' ? 'aria-current="page"' : ''}>${tabIcon('list')}Каталог</a>` +
     `<button class="tab" data-a="cart-open">${tabIcon('cart')}Корзина${n ? `<span class="badge">${n}</span>` : ''}</button>` +
     `<a class="tab" href="#/account" ${['account', 'admin'].includes(page) ? 'aria-current="page"' : ''}>${tabIcon('user')}${S.user ? 'Кабинет' : 'Войти'}</a>`;
+  const tb = $('#themeBtn');
+  if (tb) tb.textContent = currentTheme() === 'dark' ? 'Светлая тема' : 'Тёмная тема';
 }
 
 /* ---------- блоки ---------- */
@@ -385,7 +402,16 @@ pages.admin = async () => {
        <div class="arow-act"><select data-change="order-status" data-id="${o.id}" aria-label="Статус заказа ${o.id}">${Object.entries(ORDER_STATUS).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
        ${o.payment_method === 'invoice' && o.payment_status !== 'paid' ? `<button class="btn small" data-a="inv-paid" data-id="${o.id}">Счёт оплачен</button>` : ''}</div></div>`).join('') || '<div class="empty">Заказов нет.</div>'}</div>`;
   }
+  const servicesHub = `<div class="services-hub">
+   <div class="services-hub-title">Другие сервисы (единый сервер)</div>
+   <div class="services-hub-list">
+     <a class="btn ghost small" href="/studiokiss">Фотостудия «StudioKiss»</a>
+     <a class="btn ghost small" href="/video">Видеохостинг</a>
+     <a class="btn ghost small" href="/comfort">Турагентство «КомфортОтдых»</a>
+   </div>
+  </div>`;
   return `<div class="wrap page"><h1 style="font-size:clamp(26px,6vw,36px)">Менеджер-панель</h1>
+   ${servicesHub}
    <div class="tabs" role="group" aria-label="Разделы админки">${tabs.map(([k, t]) => `<button data-a="admin-tab" data-t="${k}" aria-pressed="${S.adminTab === k}">${t}</button>`).join('')}</div>${inner}</div>`;
 };
 function productDialog(p) {
@@ -452,7 +478,8 @@ const actions = {
   'p-new': () => productDialog(null),
   'p-edit': (el) => productDialog(S.adminProducts.find(p => p.id === +el.dataset.id)),
   'p-toggle': (el) => guard(async () => { const p = S.adminProducts.find(x => x.id === +el.dataset.id); await api('/admin/products/' + p.id, 'PATCH', { is_active: !p.is_active }); await loadCatalog(); route(); }),
-  'inv-paid': (el) => guard(async () => { await api(`/admin/orders/${el.dataset.id}/payment`, 'PATCH', { payment_status: 'paid' }); route(); })
+  'inv-paid': (el) => guard(async () => { await api(`/admin/orders/${el.dataset.id}/payment`, 'PATCH', { payment_status: 'paid' }); route(); }),
+  'theme-toggle': () => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark')
 };
 const changes = {
   'cart-qty': (el) => guard(async () => { const q = Math.min(MAX_QTY, Math.max(1, Math.floor(+el.value) || 1)); S.cart = await api('/cart/items/' + el.dataset.id, 'PATCH', { quantity: q }); refreshCart(); }),
@@ -524,6 +551,7 @@ document.addEventListener('submit', async e => {
 });
 
 (async function boot() {
+  applyTheme(currentTheme());
   try { await loadCatalog(); } catch (e) { $('#view').innerHTML = `<div class="wrap page"><div class="empty">${esc(e.message)}</div></div>`; return; }
   await loadUser();
   route();
