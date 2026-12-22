@@ -4,6 +4,12 @@ const isStaff = () => S.user && ['manager', 'admin'].includes(S.user.role);
 const fmtSize = b => b >= 1024 * 1024 ? (b / (1024 * 1024)).toFixed(1) + ' МБ' : Math.max(1, Math.round(b / 1024)) + ' КБ';
 const fmtDate = iso => { try { return new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }); } catch { return iso; } };
 
+
+const ICON_UP = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2.5L2.8 11h4.4v6.5h5.6V11h4.4L10 2.5z"/></svg>';
+const ICON_DOWN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 17.5L17.2 9h-4.4V2.5H7.2V9H2.8L10 17.5z"/></svg>';
+const ICON_CMT = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v8A1.5 1.5 0 0 1 15.5 14H8l-4 3v-3h-.5A1.5 1.5 0 0 1 2 12.5v-8z"/></svg>';
+const statsHTML = v => `<span class="vstats"><span class="vstat up" title="Нравится">${ICON_UP}${v.likes}</span><span class="vstat down" title="Не нравится">${ICON_DOWN}${v.dislikes}</span><span class="vstat" title="Комментарии">${ICON_CMT}${v.comments_count}</span></span>`;
+
 const RESTR_LABEL = {
   none: 'Без ограничений',
   warning: 'Предупреждение (18+ / контент)',
@@ -125,7 +131,7 @@ function render() {
           ${v.description ? `<p class="meta">${esc(v.description.slice(0, 120))}${v.description.length > 120 ? '…' : ''}</p>` : ''}
         </div>
         <div class="vcard-foot">
-          <span class="num">👍 ${v.likes} · 👎 ${v.dislikes} · 💬 ${v.comments_count}</span>
+          ${statsHTML(v)}
           <button class="btn ghost small" type="button" data-a="watch" data-id="${v.id}">Смотреть</button>
         </div>
       </article>
@@ -162,7 +168,7 @@ function render() {
         <div class="arow-main">
           <b>#${v.id} · ${esc(v.title)}</b>
           <span class="meta">Автор: ${esc(v.author_name)} · ${fmtDate(v.created_at)} · ${fmtSize(v.file_size)}</span>
-          <span class="meta">👍 ${v.likes} · 👎 ${v.dislikes} · 💬 ${v.comments_count}</span>
+          <div style="margin-top:4px">${statsHTML(v)}</div>
         </div>
         <div>
           <span class="pill ${RESTR_CLASS[v.restriction_status] || ''}">${RESTR_LABEL[v.restriction_status] || v.restriction_status}</span>
@@ -262,8 +268,11 @@ async function openWatchDialog(videoId) {
       ${notice}
       <video class="vplayer" src="${esc(v.video_url)}" controls playsinline></video>
       <div class="vbar">
-        <button class="btn ${v.my_reaction === 'like' ? '' : 'ghost'} small" type="button" data-a="react" data-id="${v.id}" data-r="like">👍 Нравится (${v.likes})</button>
-        <button class="btn ${v.my_reaction === 'dislike' ? '' : 'ghost'} small" type="button" data-a="react" data-id="${v.id}" data-r="dislike">👎 Не нравится (${v.dislikes})</button>
+        <div class="vote-group" role="group" aria-label="Оценка видео">
+          <button class="vote-btn up${v.my_reaction === 'like' ? ' active' : ''}" type="button" data-a="react" data-id="${v.id}" data-r="like" aria-pressed="${v.my_reaction === 'like'}" aria-label="Нравится">${ICON_UP}<span>${v.likes}</span></button>
+          <span class="vote-sep" aria-hidden="true"></span>
+          <button class="vote-btn down${v.my_reaction === 'dislike' ? ' active' : ''}" type="button" data-a="react" data-id="${v.id}" data-r="dislike" aria-pressed="${v.my_reaction === 'dislike'}" aria-label="Не нравится">${ICON_DOWN}<span>${v.dislikes}</span></button>
+        </div>
         ${isStaff() ? `<button class="btn ghost small" type="button" data-a="restrict-open" data-id="${v.id}">Ограничения</button>` : ''}
         ${canDeleteVideo ? `<button class="btn ghost small" type="button" data-a="video-del" data-id="${v.id}">Удалить видео</button>` : ''}
       </div>

@@ -465,3 +465,24 @@ body.is-fixed-shell .foot{display:none}
 .comment-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
 .dlg.wide{padding:20px}
 dialog.wide-dlg{width:min(96vw,820px)}
+
+/* ===== Голосование (стрелки без обводки, как в Reddit) ===== */
+:root{
+  --up:#ff4500;
+  --down:#5a75e6;
+}
+:root[data-theme="dark"]{
+  --up:#ff581a;
+  --down:#7193ff;
+}
+.vstats{display:inline-flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.vstat{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);font-weight:600}
+.vstat.up svg{color:var(--up)}
+.vstat.down svg{color:var(--down)}
+.vstat svg,.vote-btn svg{width:16px;height:16px;display:block;flex:none}
+.vote-group{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border-radius:18px;padding:2px 6px}
+.vote-btn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border:0;background:transparent;color:var(--ink-2);font-weight:700;font-size:14px;cursor:pointer;border-radius:16px;font-variant-numeric:tabular-nums}
+.vote-btn:hover{background:rgba(128,128,128,.14)}
+.vote-btn.up:hover,.vote-btn.up.active{color:var(--up)}
+.vote-btn.down:hover,.vote-btn.down.active{color:var(--down)}
+.vote-sep{width:1px;height:18px;background:var(--line)}
