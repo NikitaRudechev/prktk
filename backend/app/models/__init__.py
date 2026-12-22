@@ -4,6 +4,7 @@ from app.models.comfort import ComfortBooking, ComfortClient, ComfortCountry, Co
 from app.models.consent import ConsentLog
 from app.models.order import Order, OrderItem
 from app.models.session import AuthSession
+from app.models.studiokiss import StudioEventRequest, StudioInterior, StudioService
 from app.models.user import User
 from app.models.video import Video, VideoComment, VideoReaction
 
@@ -19,6 +20,9 @@ __all__ = [
     "Order",
     "OrderItem",
     "Product",
+    "StudioEventRequest",
+    "StudioInterior",
+    "StudioService",
     "User",
     "Video",
     "VideoComment",

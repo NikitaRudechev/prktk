@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.routers import admin, auth, cart, catalog, comfort, health, orders, payments, video
+from app.routers import admin, auth, cart, catalog, comfort, health, orders, payments, studiokiss, video
 from app.seed import init_db
 
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ app = FastAPI(
     lifespan=lifespan,
     title="Рога и копыта API",
     description="Учебный интернет-магазин ООО «Рога и копыта» и встроенные учебные сервисы",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 app.add_middleware(
@@ -47,6 +47,7 @@ app.include_router(payments.router)
 app.include_router(admin.router)
 app.include_router(comfort.router)
 app.include_router(video.router)
+app.include_router(studiokiss.router)
 app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 
@@ -60,10 +61,9 @@ def video_page():
     return FileResponse(STATIC_DIR / "video.html")
 
 
-# Временная страница-заглушка (будет заменена на шаге 4)
 @app.get("/studiokiss", include_in_schema=False)
-def service_stub_page():
-    return FileResponse(STATIC_DIR / "service-stub.html")
+def studiokiss_page():
+    return FileResponse(STATIC_DIR / "studiokiss.html")
 
 
 # Простой фронтенд: статическая страница. Подключается последней, чтобы /api и /docs имели приоритет

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>StudioKiss — фотостудия</title>
+<meta name="description" content="Фотостудия StudioKiss: интерьерные залы, портретная, свадебная и коммерческая съёмка.">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('rk_theme');
+    if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = t === 'dark' ? '#12151a' : '#ffffff';
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/css/studiokiss.css?v=1">
+</head>
+<body>
+<header class="sk-header">
+  <div class="sk-topbar">
+    <div class="sk-wrap sk-topbar-in">
+      <div class="sk-contacts-inline">
+        <a href="tel:+78142550102">+7 (8142) 55-01-02</a>
+        <a href="mailto:hello@studiokiss.local">hello@studiokiss.local</a>
+      </div>
+      <div class="sk-topbar-right">
+        <div class="sk-socials" aria-label="Социальные сети">
+          <a href="#/contacts" aria-label="ВКонтакте" title="ВКонтакте">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.78 17.5c-5.47 0-8.6-3.75-8.73-10h2.75c.09 4.58 2.11 6.52 3.71 6.92V7.5h2.59v3.95c1.58-.17 3.24-1.97 3.8-3.95h2.59c-.43 2.44-2.23 4.24-3.51 4.98 1.28.6 3.33 2.17 4.11 5.02h-2.85c-.61-1.91-2.14-3.39-4.17-3.59v3.59h-.29z"/></svg>
+          </a>
+          <a href="#/contacts" aria-label="Telegram" title="Telegram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.67 4.35L3.36 11.03c-1.18.47-1.17 1.13-.22 1.43l4.44 1.38 10.28-6.48c.49-.3.93-.14.56.19l-8.33 7.52-.31 4.62c.46 0 .66-.21.92-.46l2.2-2.14 4.58 3.38c.84.46 1.45.22 1.66-.78l3.01-14.18c.31-1.23-.47-1.79-1.5-1.16z"/></svg>
+          </a>
+          <a href="#/contacts" aria-label="Одноклассники" title="Одноклассники">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 6.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm4.8 4.4a1.25 1.25 0 0 0-1.7-.45 6.4 6.4 0 0 1-6.2 0 1.25 1.25 0 1 0-1.25 2.16 8.8 8.8 0 0 0 2.9 1.05l-2.3 2.3a1.25 1.25 0 1 0 1.77 1.77L12 18.75l1.98 1.98a1.25 1.25 0 1 0 1.77-1.77l-2.3-2.3a8.8 8.8 0 0 0 2.9-1.05 1.25 1.25 0 0 0 .45-1.71z"/></svg>
+          </a>
+        </div>
+        <a class="sk-btn-sm ghost" href="/#/admin">Менеджер-панель</a>
+        <button class="sk-btn-sm ghost" id="themeBtn" type="button">Тёмная</button>
+      </div>
+    </div>
+  </div>
+  <div class="sk-navwrap">
+    <div class="sk-wrap sk-nav-in">
+      <a class="sk-brand" href="#/">Studio<span>Kiss</span></a>
+      <button class="sk-burger" id="burgerBtn" type="button" aria-label="Меню" aria-expanded="false">Меню</button>
+      <nav class="sk-nav" id="skNav" aria-label="Навигация StudioKiss"></nav>
+    </div>
+  </div>
+</header>
+
+<main id="skMain" tabindex="-1"></main>
+
+<footer class="sk-footer">
+  <div class="sk-wrap sk-foot-grid">
+    <div>
+      <div class="sk-brand">Studio<span>Kiss</span></div>
+      <p class="sk-mut" style="margin-top:8px">Фотостудия и интерьерные залы для портретных, свадебных, семейных и коммерческих съёмок.</p>
+    </div>
+    <div>
+      <h3>Навигация</h3>
+      <ul class="sk-foot-links">
+        <li><a href="#/">Главная</a></li>
+        <li><a href="#/about">О нас</a></li>
+        <li><a href="#/services">Наши услуги</a></li>
+        <li><a href="#/contacts">Контакты</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Реквизиты</h3>
+      <p class="sk-mut">ООО «СтудиоКисс» (учебный проект)<br>ИНН 1001998877 · ОГРН 1241000012345<br>г. Петрозаводск, пр. Ленина, д. 24</p>
+      <div class="sk-socials" style="margin-top:10px" aria-label="Соцсети в подвале">
+        <a href="#/contacts" aria-label="ВКонтакте">VK</a>
+        <a href="#/contacts" aria-label="Telegram">TG</a>
+        <a href="#/contacts" aria-label="Одноклассники">OK</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<dialog id="skDlg" aria-labelledby="skDlgTitle"></dialog>
+<div class="sk-toast" id="skToast" role="status" aria-live="polite"></div>
+
+<script src="/js/studiokiss.js?v=1"></script>
+</body>
+</html>

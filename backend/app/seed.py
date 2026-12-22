@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.models import Category, ComfortBooking, ComfortClient, ComfortCountry, ComfortTour, Product, User
+from app.models import Category, ComfortBooking, ComfortClient, ComfortCountry, ComfortTour, Product, StudioInterior, StudioService, User
 from app.services.passwords import hash_password
 from app.services.phone import normalize_phone
 
@@ -75,6 +75,26 @@ COMFORT_CLIENTS = [
     ("Алексеева Мария Сергеевна", "79112223344", "maria@example.com", "4015 123456", "Предпочитает отели 5*"),
     ("Соколов Дмитрий Андреевич", "79215556677", "sokolov@example.com", "4018 654321", "Семейный отдых с детьми"),
     ("Морозова Елена Игоревна", "79058889900", "morozova@example.com", "4020 987654", None),
+]
+
+
+STUDIOKISS_SERVICES = [
+    ("Портретная съёмка", "Индивидуальный портрет", "1 час в зале, 15 фото в авторской ретуши.", "Персональная фотосессия с постановкой света, подбором образа и профессиональной ретушью 15 лучших кадров.", 4500, "portrait", True),
+    ("Свадебная съёмка", "Свадебная история", "Полный день съёмки, 120+ обработанных фото.", "Репортажная и постановочная съёмка свадьбы от сборов до банкета, передача готовой галереи за 14 дней.", 24000, "wedding", True),
+    ("Коммерческая съёмка", "Контент для бренда", "Каталожная и имиджевая съёмка товаров.", "Съёмка коллекций одежды, предметная и каталожная фотография для маркетплейсов и социальных сетей.", 7500, "commercial", True),
+    ("Семейная съёмка", "Семейная фотосессия", "До 5 человек, 1,5 часа в тёплом зале.", "Уютная съёмка для всей семьи с естественным светом и реквизитом, 30 кадров в цветокоррекции.", 6000, "family", False),
+    ("Портретная съёмка", "Деловой портрет", "Для резюме, профиля компании и прессы.", "Строгий и уверенный деловой образ с импульсным светом, 10 кадров в детальной ретуши за 48 часов.", 5200, "business", False),
+    ("Свадебная съёмка", "Love Story в студии", "Романтическая съёмка пары в интерьере.", "Часовая съёмка для двоих в выбранном интерьерном зале с оформлением и мягким дневным светом.", 5800, "lovestory", False),
+    ("Семейная съёмка", "Детский праздник", "Репортаж дня рождения или утренника.", "Живые эмоции без постановочной усталости: 2 часа репортажной съёмки и до 80 готовых снимков.", 6800, "kids", False),
+    ("Коммерческая съёмка", "Предметная съёмка", "До 20 позиций на белом или цветном фоне.", "Чёткие коммерческие снимки с контролем бликов и теней, готовые к публикации на сайте.", 6400, "packshot", False),
+    ("Портретная съёмка", "Модельное портфолио", "Смена 3 образов, работа с визажистом.", "Снепы, крупные портреты и ростовые кадры для модельных и актёрских агентств.", 8900, "fashion", False),
+]
+
+STUDIOKISS_INTERIORS = [
+    ("Зал «Милан»", "Светлый минимализм, панорамные окна в пол, циклорама и дизайнерская мебель.", 2200, 75, "milan", 1),
+    ("Зал «Лофт»", "Кирпичная кладка, тёмное дерево, фактурные стены и тёплый киношный свет.", 2000, 65, "loft", 2),
+    ("Зал «Оранжерея»", "Живые растения, мягкий рассеянный свет, кресла-ротанг и светлый паркет.", 2400, 60, "garden", 3),
+    ("Зал «Неон»", "Тёмный зал для креативных и коммерческих съёмок с цветными RGB-источниками.", 2600, 55, "neon", 4),
 ]
 
 def seed(db: Session) -> None:
@@ -179,6 +199,34 @@ def seed(db: Session) -> None:
                     total_price=t1.price * 3,
                     status="confirmed",
                     comment="Ожидает предоплату",
+                )
+            )
+
+
+    # Демо-данные фотостудии «StudioKiss»
+    if db.scalar(select(StudioService.id).limit(1)) is None:
+        for cat, title, short_d, desc, price, img_key, featured in STUDIOKISS_SERVICES:
+            db.add(
+                StudioService(
+                    category=cat,
+                    title=title,
+                    short_description=short_d,
+                    description=desc,
+                    price=Decimal(price),
+                    image_key=img_key,
+                    is_featured=featured,
+                )
+            )
+    if db.scalar(select(StudioInterior.id).limit(1)) is None:
+        for name, short_d, price, area, img_key, order in STUDIOKISS_INTERIORS:
+            db.add(
+                StudioInterior(
+                    name=name,
+                    short_description=short_d,
+                    price_per_hour=Decimal(price),
+                    area_sqm=area,
+                    image_key=img_key,
+                    sort_order=order,
                 )
             )
 
