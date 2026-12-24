@@ -1,3 +1,4 @@
+```markdown
 # Рога и копыта — учебный интернет-магазин
 
 Учебный интернет-магазин побочных продуктов животного происхождения (за исключением мяса).
@@ -18,52 +19,45 @@
 ### 1. Клонирование проекта
 
 ```powershell
-git clone https://github.com/NikitaRudechev/prktk.git
+git clone [https://github.com/NikitaRudechev/prktk.git](https://github.com/NikitaRudechev/prktk.git)
 cd prktk\backend
+
 ```
 
 ### 2. Создание виртуального окружения
 
 ```powershell
 python -m venv .venv
+
 ```
 
 ### 3. Установка зависимостей
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
 ```
 
 ### 4. Настройка окружения
 
 ```powershell
 Copy-Item ..\.env.example .env
+
 ```
 
 ### 5. Запуск сервера
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
 ```
 
 ## Доступ к приложению
 
 После запуска сервера доступны следующие адреса:
 
-- **Магазин:** http://127.0.0.1:8000
-- **Документация API:** http://127.0.0.1:8000/docs
-
-### Доступ через интернет (Cloudflare)
-
-При необходимости можно открыть второй PowerShell и запустить временный туннель:
-
-```powershell
-cloudflared tunnel --protocol http2 --url http://localhost:8000
-```
-
-После запуска Cloudflare выдаст публичную ссылку на сайт.
-
-Для работы туннеля необходимо, чтобы основной сервер продолжал работать.
+* **Магазин:** http://127.0.0.1:8000
+* **Документация API:** http://127.0.0.1:8000/docs
 
 ## Тестирование
 
@@ -71,11 +65,16 @@ cloudflared tunnel --protocol http2 --url http://localhost:8000
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
+
 ```
 
 ## Дополнительная информация
 
-- Оплата работает в тестовом режиме (`PAYMENT_MODE=sandbox`). Реального списания денег не происходит.
-- При первом запуске пароль менеджера выводится в консоль. Телефон менеджера: `79000000000`.
-- База данных SQLite хранится в `backend/rk.db`.
-- Для полного сброса базы данных необходимо остановить сервер и удалить файлы `backend\rk.db*`.
+* Оплата работает в тестовом режиме (`PAYMENT_MODE=sandbox`). Реального списания денег не происходит.
+* При первом запуске пароль менеджера выводится в консоль. Телефон менеджера: `79000000000`.
+* База данных SQLite хранится в `backend/rk.db`.
+* Для полного сброса базы данных необходимо остановить сервер и удалить файлы `backend\rk.db*`.
+
+```
+
+```
